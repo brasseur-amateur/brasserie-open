@@ -82,4 +82,19 @@ describe('stock', () => {
   it('donne un nom aux besoins d’une recette', () => {
     expect(needsFromRecipe(defaultRecipe()).malts[0].name).toBe('BEST Pale Ale');
   });
+  it('compte un sachet par levure de la recette', () => {
+    const n = needsFromRecipe({ ...defaultRecipe(), yeastId: 'fermentis-safale-us-05', extraYeasts: ['fermentis-safale-s-04'] });
+    expect(n.yeasts).toEqual([
+      { ingredientId: 'fermentis-safale-us-05', name: 'SafAle US-05', amount: 1 },
+      { ingredientId: 'fermentis-safale-s-04', name: 'SafAle S-04', amount: 1 },
+    ]);
+    expect(needsFromRecipe({ ...defaultRecipe(), yeastId: '', extraYeasts: [] }).yeasts).toEqual([]);
+  });
+  it('retire les sachets de levure en commençant par le plus ancien et signale ce qui manque', () => {
+    const lots = [lot({ id: 'b', ingredientId: 'fermentis-safale-us-05', date: '2026-06-01', quantity: '2' }), lot({ id: 'a', ingredientId: 'fermentis-safale-us-05', date: '2026-01-01', quantity: '0,5' })];
+    const r = deduct(lots, [{ ingredientId: 'fermentis-safale-us-05', amount: 1 }, { ingredientId: 'fermentis-safale-us-05', amount: 2 }], 1);
+    expect(r.lots.map((l) => l.quantity)).toEqual(['0', '0']);
+    expect(r.missing).toEqual([{ ingredientId: 'fermentis-safale-us-05', amount: 0.5 }]);
+  });
 });
+

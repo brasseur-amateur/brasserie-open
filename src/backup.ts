@@ -40,7 +40,7 @@ export function summarize(b: Backup) {
     recipes: arr(obj(b.data.library).items).length,
     malts: arr(ing.malts).length, hops: arr(ing.hops).length, yeasts: arr(ing.yeasts).length,
     styles: arr(b.data.styles).length, readings: arr(b.data.hydrometer).length,
-    lots: arr(obj(b.data.stock).malts).length + arr(obj(b.data.stock).hops).length,
+    lots: arr(obj(b.data.stock).malts).length + arr(obj(b.data.stock).hops).length + arr(obj(b.data.stock).yeasts).length,
   };
 }
 
@@ -95,7 +95,7 @@ function mergeStock(a: unknown, b: unknown) {
     for (const l of arr(y)) if (typeof l.id === 'string' && !out.some((o) => o.id === l.id)) out.push(l);
     return out;
   };
-  return { malts: merge(A.malts, B.malts), hops: merge(A.hops, B.hops) };
+  return { malts: merge(A.malts, B.malts), hops: merge(A.hops, B.hops), yeasts: merge(A.yeasts, B.yeasts) };
 }
 
 function mergeReadings(a: unknown, b: unknown) {

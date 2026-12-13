@@ -1,10 +1,11 @@
 /** Stock de malts (en kg) et de houblons (en g) : une ligne par achat, avec la quantité en stock et l’historique des retraits. */
-import { HOPS, MALTS, hopId, maltId } from './data/ingredients';
-import type { RecipeState } from './library';
+import { HOPS, MALTS, hopId, maltId, yeastId } from './data/ingredients';
+import { yeastIds, type RecipeState } from './library';
+import { YEASTS } from './data/ingredients';
 
 export interface Withdrawal { date: string; amount: number }
 export interface Lot { id: string; ingredientId: string; name: string; value: string; date: string; quantity: string; log: Withdrawal[] }
-export interface Stock { malts: Lot[]; hops: Lot[] }
+export interface Stock { malts: Lot[]; hops: Lot[]; yeasts: Lot[] }
 export const STOCK_KEY = 'brasserie-open:stock';
 
 const num = (s: string) => parseFloat(String(s).replace(',', '.'));
@@ -41,9 +42,13 @@ export function cleanLots(x: unknown): Lot[] {
 export function loadStock(): Stock {
   try {
     const o = JSON.parse(localStorage.getItem(STOCK_KEY) ?? '{}') as Record<string, unknown>;
-    return { malts: cleanLots(o.malts).map((l) => ({ ...l, ingredientId: maltId(l.ingredientId) })), hops: cleanLots(o.hops).map((l) => ({ ...l, ingredientId: hopId(l.ingredientId) })) };
+    return {
+      malts: cleanLots(o.malts).map((l) => ({ ...l, ingredientId: maltId(l.ingredientId) })),
+      hops: cleanLots(o.hops).map((l) => ({ ...l, ingredientId: hopId(l.ingredientId) })),
+      yeasts: cleanLots(o.yeasts).map((l) => ({ ...l, ingredientId: yeastId(l.ingredientId) })),
+    };
   } catch {
-    return { malts: [], hops: [] };
+    return { malts: [], hops: [], yeasts: [] };
   }
 }
 
@@ -92,10 +97,11 @@ export function deduct(lots: Lot[], needs: Need[], decimals: number, date = toda
   return { lots: out, missing };
 }
 
-/** Quantités de malts (kg) et de houblons (g) utilisées par une recette. */
-export function needsFromRecipe(d: RecipeState): { malts: Need[]; hops: Need[] } {
+/** Quantités de malts (kg), de houblons (g) et de levures (1 sachet chacune) utilisées par une recette. */
+export function needsFromRecipe(d: RecipeState): { malts: Need[]; hops: Need[]; yeasts: Need[] } {
   return {
     malts: d.mrows.map((r) => ({ ingredientId: r.id, name: MALTS.find((m) => m.id === r.id)?.name, amount: num(r.kg) || 0 })),
     hops: d.hrows.map((r) => ({ ingredientId: r.id, name: HOPS.find((h) => h.id === r.id)?.name, amount: num(r.grams) || 0 })),
+    yeasts: yeastIds(d).map((id) => ({ ingredientId: id, name: YEASTS.find((y) => y.id === id)?.name, amount: 1 })),
   };
 }

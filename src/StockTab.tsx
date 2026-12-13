@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { HOPS, MALTS } from './data/ingredients';
+import { HOPS, MALTS, YEASTS } from './data/ingredients';
 import type { RecipeState } from './library';
 import { Picker } from './Picker';
 import { deduct, loadStock, needsFromRecipe, newLot, quantity, removed, saveStock, undoWithdrawal, withdraw, type Lot, type Need, type Stock } from './stock';
@@ -9,7 +9,7 @@ const num = (s: string) => parseFloat(s.replace(',', '.'));
 type Item = { id: string; name: string; brand?: string };
 
 function Lots(p: {
-  title: string; items: Item[]; valueLabel: string; unit: 'kg' | 'g'; decimals: number; hideEmpty: boolean;
+  title: string; items: Item[]; valueLabel: string; unit: 'kg' | 'g' | 'sachets'; decimals: number; hideEmpty: boolean;
   lots: Lot[]; onChange: (l: Lot[]) => void; defaultValue: (id: string) => string; onNote: (t: string) => void;
 }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -78,10 +78,11 @@ export default function StockTab({ recipe }: { recipe: RecipeState | null }) {
     const needs = needsFromRecipe(recipe);
     const m = deduct(stock.malts, needs.malts, 3);
     const h = deduct(stock.hops, needs.hops, 1);
-    setStock({ malts: m.lots, hops: h.lots });
+    const y = deduct(stock.yeasts, needs.yeasts, 1);
+    setStock({ malts: m.lots, hops: h.lots, yeasts: y.lots });
     const list = (xs: Need[], items: Item[], unit: string) =>
       xs.map((n) => `${items.find((i) => i.id === n.ingredientId)?.name ?? n.ingredientId} (${f(n.amount, 2)} ${unit})`);
-    const missing = [...list(m.missing, MALTS, 'kg'), ...list(h.missing, HOPS, 'g')];
+    const missing = [...list(m.missing, MALTS, 'kg'), ...list(h.missing, HOPS, 'g'), ...list(y.missing, YEASTS, 'sachet')];
     setNote(missing.length ? `Retiré, mais le stock ne suffit pas pour : ${missing.join(', ')}.` : `Ingrédients de « ${recipe.name} » retirés du stock.`);
   };
   return (
@@ -89,14 +90,14 @@ export default function StockTab({ recipe }: { recipe: RecipeState | null }) {
       <section>
         <div className="top">
           <h2>Stock</h2>
-          <button className="save" disabled={!recipe} title="Retire du stock les malts et houblons de la recette ouverte dans l’onglet Accueil" onClick={withdrawRecipe}>
+          <button className="save" disabled={!recipe} title="Retire du stock les malts, houblons et levures de la recette ouverte dans l’onglet Accueil" onClick={withdrawRecipe}>
             Déduire la recette en cours
           </button>
         </div>
         <p className="hint">
           Un achat par ligne : saisissez la quantité achetée. Pour retirer, tapez une quantité dans « Retrait » puis Entrée ou « Retirer » : elle est
-          soustraite de la quantité (↶ annule le dernier retrait). « Déduire la recette en cours » retire d’un coup les malts et houblons de la
-          recette ouverte, en commençant par les achats les plus anciens : à utiliser une seule fois par brassin.
+          soustraite de la quantité (↶ annule le dernier retrait). « Déduire la recette en cours » retire d’un coup les malts, les houblons et un sachet
+          par levure de la recette ouverte, en commençant par les achats les plus anciens : à utiliser une seule fois par brassin.
         </p>
         <label className="chk-line"><input type="checkbox" checked={hideEmpty} onChange={(e) => setHideEmpty(e.target.checked)} /> Masquer les lots épuisés</label>
         {note && <p className="hint"><b>{note}</b></p>}
@@ -105,6 +106,8 @@ export default function StockTab({ recipe }: { recipe: RecipeState | null }) {
         onChange={(malts) => setStock({ ...stock, malts })} defaultValue={(id) => String(MALTS.find((m) => m.id === id)?.ebc ?? '').replace('.', ',')} />
       <Lots title="Houblons" items={HOPS} valueLabel="AA (%)" unit="g" decimals={1} hideEmpty={hideEmpty} lots={stock.hops} onNote={setNote}
         onChange={(hops) => setStock({ ...stock, hops })} defaultValue={(id) => String(HOPS.find((h) => h.id === id)?.aa ?? '').replace('.', ',')} />
+      <Lots title="Levures" items={YEASTS} valueLabel="Atténuation (%)" unit="sachets" decimals={1} hideEmpty={hideEmpty} lots={stock.yeasts} onNote={setNote}
+        onChange={(yeasts) => setStock({ ...stock, yeasts })} defaultValue={(id) => String(YEASTS.find((y) => y.id === id)?.attenuationPct ?? '').replace('.', ',')} />
     </div>
   );
 }

@@ -77,3 +77,13 @@ describe('sauvegarde des modifications du catalogue', () => {
   });
 });
 
+describe('sauvegarde du stock de levures', () => {
+  it('fusionne aussi les lots de levures par identifiant et les compte', () => {
+    const src = makeBackup(memory({ [KEYS.stock]: { malts: [], hops: [], yeasts: [{ id: 'y1', quantity: '3' }, { id: 'y2', quantity: '1' }] } }).store.read);
+    expect(summarize(src).lots).toBe(2);
+    const dst = memory({ [KEYS.stock]: { malts: [], hops: [], yeasts: [{ id: 'y1', quantity: '9' }] } });
+    applyBackup(src, 'merge', dst.store);
+    expect(dst.get(KEYS.stock).yeasts.map((l: { id: string; quantity: string }) => `${l.id}:${l.quantity}`)).toEqual(['y1:9', 'y2:1']);
+  });
+});
+

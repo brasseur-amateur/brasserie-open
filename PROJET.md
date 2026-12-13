@@ -220,3 +220,6 @@ Onglet « Double mash » : calculateur indépendant des recettes (doublemash.ts)
 
 ## v0.61
 Adresse du site : le compte GitHub est renommé en « brasseur-amateur » ; le site devient https://brasseur-amateur.github.io/brasserie-open/ et le dépôt https://github.com/brasseur-amateur/brasserie-open. README.md et PARTAGE.md mis à jour. Les données mémorisées dans le navigateur ne suivent pas d’une adresse à l’autre : sauvegarde à exporter avant le renommage et à importer sur la nouvelle adresse.
+
+## v0.62
+Stock : section Levures (nom avec appel rapide, atténuation, date d’achat, quantité en sachets, retrait, annulation). « Déduire la recette en cours » retire aussi un sachet par levure de la recette. Incluses dans la sauvegarde (fusion par identifiant) ; anciens identifiants de levures convertis au chargement.
