@@ -226,3 +226,6 @@ Stock : section Levures (nom avec appel rapide, atténuation, date d’achat, qu
 
 ## v0.63
 Correctif téléphone : la liste de recherche des ingrédients (Picker) est désormais en position fixe, calculée d’après le champ et la zone visible : elle n’est plus coupée par un conteneur qui défile (tableau des houblons sur téléphone, stock) et passe au-dessus du champ quand le clavier la cacherait. Les lignes de houblon sur téléphone ne défilent plus horizontalement : trois niveaux (nom ; alpha-acides et grammes ; usage, minutes, °C, IBU) avec légendes.
+
+## v0.64
+Réfractomètre : le facteur de correction du moût est à 1 (aucune correction) à l’ouverture de l’onglet, au lieu de 1,04 ; il reste modifiable et sert aux deux calculs de l’onglet.

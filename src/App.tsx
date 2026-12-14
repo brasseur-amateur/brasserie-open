@@ -60,7 +60,7 @@ const Hint = () => <p className="hint">Saisissez des valeurs valides pour voir l
 function Refractometer() {
   const [og, setOg] = useState('1,050');
   const [cb, setCb] = useState('7');
-  const [k, setK] = useState('1,04');
+  const [k, setK] = useState('1'); // 1 = aucune correction à l'ouverture ; beaucoup de réfractomètres se règlent vers 1,04
   const [hSg, setHSg] = useState('1,012');
   const [bx, setBx] = useState('8,5');
   const [OG, CB, K] = [num(og), num(cb), num(k)];
