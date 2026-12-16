@@ -229,3 +229,6 @@ Correctif téléphone : la liste de recherche des ingrédients (Picker) est dés
 
 ## v0.64
 Réfractomètre : le facteur de correction du moût est à 1 (aucune correction) à l’ouverture de l’onglet, au lieu de 1,04 ; il reste modifiable et sert aux deux calculs de l’onglet.
+
+## v0.65
+Diagnostic du « ne s’ouvre plus sur smartphone » : l’application construite a été chargée dans un Chromium simulant un téléphone (chargement neuf, mise à jour depuis 0.62 avec le service worker, quatre états de données anciens ou abîmés) sans aucune erreur. Ajout d’écrans d’aide : ErrorBoundary React (CrashPanel) et garde-fou dans index.html (si #root reste vide 4 s après le chargement) avec Recharger, Vider le cache de l’application (service worker et copies en mémoire, sans toucher aux données), Télécharger mes données (sauvegarde brute) et Effacer mes données ; le message d’erreur et le navigateur sont affichés pour le dépannage.

@@ -433,3 +433,9 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
   .hf::before { content: attr(data-cap); display: block; font-size: .68rem; color: var(--muted); margin-bottom: 1px; }
   .hf .ibu { padding: 8px 0; }
 }
+
+/* v0.65 : écran d'aide quand l'application plante */
+.crash { max-width: 560px; margin: 24px auto; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); }
+.crash h1 { font-size: 1.3rem; margin: 0 0 8px; }
+.crash-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.crash pre { white-space: pre-wrap; word-break: break-word; font-size: .75rem; background: var(--bg); padding: 8px; border-radius: 8px; }
