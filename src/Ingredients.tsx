@@ -5,7 +5,7 @@ import {
   updateHop, updateMalt, updateYeast, type Hop, type ImportResult, type Kind, type Malt, type Yeast,
 } from './data/ingredients';
 import { extractFromPotential, fmtPotential, parsePotential } from './potential';
-import { MISC_INGREDIENTS } from './data/misc';
+import { MISC_INGREDIENTS, addMiscIngredient, updateMiscIngredient, removeMiscIngredient, type MiscUnit, isModifiedMisc, resetMiscIngredient } from './data/misc';
 
 const num = (s: string) => parseFloat(s.replace(',', '.'));
 
@@ -112,6 +112,51 @@ function Catalog<T extends Item>(p: {
   );
 }
 
+function MiscCatalog() {
+  const [, bump] = useState(0);
+  const refresh = () => bump((n) => n + 1);
+  const [name, setName] = useState('');
+  const [category, setCategory] = useState('Autres ingrédients');
+  const [unit, setUnit] = useState<MiscUnit>('g');
+  const [query, setQuery] = useState('');
+  const [editId, setEditId] = useState<string | null>(null);
+  const [edit, setEdit] = useState({ name: '', category: '', unit: 'g' as MiscUnit });
+  const [note, setNote] = useState('');
+  const categories = [...new Set(MISC_INGREDIENTS.map((x) => x.category))];
+  const shown = MISC_INGREDIENTS.filter((x) => `${x.name} ${x.category}`.toLowerCase().includes(query.toLowerCase()));
+  const add = () => {
+    if (!name.trim() || !category.trim()) { setNote('Renseigne le nom et la catégorie.'); return; }
+    if (MISC_INGREDIENTS.some((x) => x.name.trim().toLowerCase() === name.trim().toLowerCase())) { setNote('Cet ingrédient existe déjà dans la liste.'); return; }
+    addMiscIngredient({ name, category, unit }); setName(''); setNote('Ingrédient ajouté au catalogue.'); refresh();
+  };
+  return <section className="misc-catalog">
+    <h2>Divers <small>({MISC_INGREDIENTS.length})</small></h2>
+    <p className="hint">Catalogue des sels, acides, clarifiants, épices et autres ingrédients. Ajoute ici tes propres ingrédients : ils seront disponibles dans la recherche de la recette et conservés dans ce navigateur.</p>
+    <div className="iform misc-form">
+      <input placeholder="Nom de l’ingrédient" aria-label="Nom de l’ingrédient divers" value={name} onChange={(e) => setName(e.target.value)} />
+      <input placeholder="Catégorie" aria-label="Catégorie" list="misc-categories" value={category} onChange={(e) => setCategory(e.target.value)} />
+      <datalist id="misc-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+      <select aria-label="Unité par défaut" value={unit} onChange={(e) => setUnit(e.target.value as MiscUnit)}><option value="g">g</option><option value="ml">ml</option><option value="unité">unité</option></select>
+      <button className="save" onClick={add}>Ajouter</button>
+    </div>
+    {note && <p className="hint">{note}</p>}
+    <input className="nm filter" placeholder="Filtrer la liste" aria-label="Filtrer les ingrédients divers" value={query} onChange={(e) => setQuery(e.target.value)} />
+    <div className="ilist">
+      {shown.map((x) => editId === x.id ? <div className="irow edit" key={x.id}>
+        <div className="iform">
+          <input aria-label="Nom modifié" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
+          <input aria-label="Catégorie modifiée" list="misc-categories" value={edit.category} onChange={(e) => setEdit({ ...edit, category: e.target.value })} />
+          <select aria-label="Unité modifiée" value={edit.unit} onChange={(e) => setEdit({ ...edit, unit: e.target.value as MiscUnit })}><option value="g">g</option><option value="ml">ml</option><option value="unité">unité</option></select>
+        </div>
+        <div className="ibtns"><button className="save" onClick={() => { if (updateMiscIngredient(x.id, edit)) { setEditId(null); setNote(''); refresh(); } else setNote('Modification impossible : vérifie les champs.'); }}>Enregistrer</button><button className="add" onClick={() => setEditId(null)}>Annuler</button></div>
+      </div> : <div className="irow" key={x.id}>
+        <span><b>{x.name}</b><br /><small>{x.category} · {x.unit}{x.custom ? ' · personnalisé' : isModifiedMisc(x.id) ? ' · modifié' : ''}</small></span>
+        <span className="ibtns"><button className="x" aria-label={`Modifier ${x.name}`} title="Modifier" onClick={() => { setEditId(x.id); setEdit({ name: x.name, category: x.category, unit: x.unit }); }}>✎</button>{!x.custom && isModifiedMisc(x.id) && <button className="x" aria-label={`Rétablir ${x.name}`} title="Rétablir" onClick={() => { resetMiscIngredient(x.id); refresh(); }}>↺</button>}{x.custom && <button className="x" aria-label={`Supprimer ${x.name}`} title="Supprimer" onClick={() => { removeMiscIngredient(x.id); refresh(); }}>×</button>}</span>
+      </div>)}
+    </div>
+  </section>;
+}
+
 export default function Ingredients() {
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
@@ -163,16 +208,7 @@ export default function Ingredients() {
           template={'nom;marque;attenuation;temperature;type\nMa levure ale;Mon Labo;75-80;18-22;ale\nMa levure lager;Mon Labo;80;10-14;lager\n'}
           onImportText={(t) => { const { rows, errors } = parseYeasts(t); const r = importYeasts(rows); refresh(); return rows.length ? summary(r, errors) : `Aucune ligne valide. ${errors[0] ?? 'Fichier vide.'}`; }}
         />
-      <section className="misc-catalog">
-        <h2>Divers <small>({MISC_INGREDIENTS.length})</small></h2>
-        <p className="hint">Sels et minéraux, acides, clarifiants, épices et autres ingrédients. Les quantités doivent être adaptées à l’eau, au volume et à la recette.</p>
-        <div className="misc-catalog-grid">
-          {[...new Set(MISC_INGREDIENTS.map((x) => x.category))].map((category) => <div key={category}>
-            <h3>{category}</h3>
-            {MISC_INGREDIENTS.filter((x) => x.category === category).map((x) => <div className="irow" key={x.id}><b>{x.name}</b><small>{x.unit}</small></div>)}
-          </div>)}
-        </div>
-      </section>
+      <MiscCatalog />
       </div>
       <p className="hint">
         Le potentiel d’un malt est la densité qu’il apporte (1,037 pour un malt de base courant). Le crayon ✎ modifie un ingrédient, y compris ceux du catalogue de départ
