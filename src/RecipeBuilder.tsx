@@ -568,7 +568,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
                 up({ id: d.id, aa: String(d.aa).replace('.', ',') });
               }} />
               <div className="hf" data-cap="% alpha"><input aria-label="Alpha-acides en %" inputMode="decimal" value={h.aa} onChange={(e) => up({ aa: e.target.value })} /></div>
-              <div className="hf" data-cap="Grammes"><Stepper label="Grammes" step={5} decimals={1} value={h.grams} onChange={(v) => up({ grams: v })} /></div>
+              <div className="hf" data-cap="Grammes"><Stepper label="Grammes" step={1} decimals={1} value={h.grams} onChange={(v) => up({ grams: v })} /></div>
               <div className="hf" data-cap="Usage"><select aria-label="Usage" value={h.use} onChange={(e) => up({ use: e.target.value as HopRow['use'], ...USE_DEFAULTS[e.target.value as HopRow['use']] })}>
                 <option value="boil">Ébullition</option>
                 <option value="fwh">FWH</option>
