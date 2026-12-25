@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 import { HOPS, MALTS, YEASTS } from './data/ingredients';
+import { MISC_INGREDIENTS } from './data/misc';
 import { STYLES, type Range } from './data/styles';
 import { parseBeerXml, recipeToBeerXml } from './beerxml';
 import { gaugeHue } from './gauge';
@@ -15,7 +16,7 @@ import { FAMILIES, FAMILY_COLORS, aromaProfile } from './aroma';
 import { YEAST_COLORS, YEAST_FAMILIES, yeastProfile } from './yeastProfile';
 import {
   USE_DEFAULTS, blankRecipe, compute, computeWater, defaultRecipe, loadLibrary, normalizeBrewDate, preBoilGravity, newId, parseRecipeHtml, recipeToHtml,
-  saveLibrary, scaleRecipe, type HopRow, type Library, type MaltRow, type MashStep, type Notes, type RecipeState, type WaterParams,
+  saveLibrary, scaleRecipe, type HopRow, type Library, type MaltRow, type MiscRow, type MashStep, type Notes, type RecipeState, type WaterParams,
 } from './library';
 
 const num = (s: string) => parseFloat(s.replace(',', '.'));
@@ -197,6 +198,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [extraYeasts, setExtraYeasts] = useState<string[]>(init.extraYeasts);
   const [mrows, setM] = useState<MaltRow[]>(init.mrows);
   const [hrows, setH] = useState<HopRow[]>(init.hrows);
+  const [miscRows, setMiscRows] = useState<MiscRow[]>(init.miscRows ?? []);
   const [mash, setMash] = useState<MashStep[]>(init.mash);
   const [water, setWater] = useState<WaterParams>(init.water);
   const [notes, setNotes] = useState<Notes>(init.notes);
@@ -204,10 +206,10 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [resizeTo, setResizeTo] = useState<string | null>(null);
   const [saveAs, setSaveAs] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  const snapshot = (): RecipeState => ({ name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, extraYeasts, mrows, hrows, mash, water, notes });
+  const snapshot = (): RecipeState => ({ name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, extraYeasts, mrows, hrows, miscRows, mash, water, notes });
   const apply = (d: RecipeState) => {
     setName(d.name); setBrewDate(d.brewDate); setStyleId(d.styleId); setVol(d.vol); setEff(d.eff); setYeastId(d.yeastId); setExtraYeasts(d.extraYeasts);
-    setM(d.mrows); setH(d.hrows); setMash(d.mash); setWater(d.water); setNotes(d.notes);
+    setM(d.mrows); setH(d.hrows); setMiscRows(d.miscRows ?? []); setMash(d.mash); setWater(d.water); setNotes(d.notes);
   };
   // Historique pour « Retour » : les modifications rapprochées (moins de 0,6 s) forment une seule étape.
   const past = useRef<RecipeState[]>([]);
@@ -606,6 +608,20 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         {extraYeasts.length > 0 && <span className="hint">Plusieurs levures : la densité finale utilise l’atténuation la plus élevée.</span>}
         {allYeasts.length > 0 && allYeasts.every((y) => y.attenuationPct === undefined) && <span className="hint">Atténuation non précisée pour cette levure : 75 % supposés pour la densité finale.</span>}
       </div>
+      <div className="sec"><h3>Divers</h3></div>
+      <div className="misc-list">
+        {miscRows.map((item, i) => {
+          const update = (patch: Partial<MiscRow>) => setMiscRows(miscRows.map((x, j) => j === i ? { ...x, ...patch } : x));
+          return <div className="row misc-row" key={i}>
+            <Picker label={`Ingrédient divers ${i + 1}`} items={MISC_INGREDIENTS} value={item.id} onPick={(id) => { const selected = MISC_INGREDIENTS.find((x) => x.id === id); update({ id, unit: selected?.unit ?? 'g' }); }} />
+            <input aria-label="Quantité" inputMode="decimal" placeholder="Quantité" value={item.amount} onChange={(e) => update({ amount: e.target.value })} />
+            <select aria-label="Unité" value={item.unit} onChange={(e) => update({ unit: e.target.value as MiscRow['unit'] })}><option value="g">g</option><option value="ml">ml</option><option value="unité">unité</option></select>
+            <input aria-label="Moment d’ajout" placeholder="Moment d’ajout" value={item.timing} onChange={(e) => update({ timing: e.target.value })} />
+            <button onClick={() => setMiscRows(miscRows.filter((_, j) => j !== i))} aria-label="Supprimer l’ingrédient divers">×</button>
+          </div>;
+        })}
+      </div>
+      <button className="add" onClick={() => setMiscRows([...miscRows, { id: '', amount: '', unit: 'g', timing: 'Selon recette' }])}>+ Divers</button>
       <details className="mash">
         <summary>Empâtage et volumes d’eau</summary>
         <div className="row msrow head" aria-hidden="true"><span>Étape</span><span>°C</span><span>Min</span><span /></div>

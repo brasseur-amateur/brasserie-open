@@ -5,6 +5,7 @@ import {
   updateHop, updateMalt, updateYeast, type Hop, type ImportResult, type Kind, type Malt, type Yeast,
 } from './data/ingredients';
 import { extractFromPotential, fmtPotential, parsePotential } from './potential';
+import { MISC_INGREDIENTS } from './data/misc';
 
 const num = (s: string) => parseFloat(s.replace(',', '.'));
 
@@ -162,6 +163,16 @@ export default function Ingredients() {
           template={'nom;marque;attenuation;temperature;type\nMa levure ale;Mon Labo;75-80;18-22;ale\nMa levure lager;Mon Labo;80;10-14;lager\n'}
           onImportText={(t) => { const { rows, errors } = parseYeasts(t); const r = importYeasts(rows); refresh(); return rows.length ? summary(r, errors) : `Aucune ligne valide. ${errors[0] ?? 'Fichier vide.'}`; }}
         />
+      <section className="misc-catalog">
+        <h2>Divers <small>({MISC_INGREDIENTS.length})</small></h2>
+        <p className="hint">Sels et minéraux, acides, clarifiants, épices et autres ingrédients. Les quantités doivent être adaptées à l’eau, au volume et à la recette.</p>
+        <div className="misc-catalog-grid">
+          {[...new Set(MISC_INGREDIENTS.map((x) => x.category))].map((category) => <div key={category}>
+            <h3>{category}</h3>
+            {MISC_INGREDIENTS.filter((x) => x.category === category).map((x) => <div className="irow" key={x.id}><b>{x.name}</b><small>{x.unit}</small></div>)}
+          </div>)}
+        </div>
+      </section>
       </div>
       <p className="hint">
         Le potentiel d’un malt est la densité qu’il apporte (1,037 pour un malt de base courant). Le crayon ✎ modifie un ingrédient, y compris ceux du catalogue de départ

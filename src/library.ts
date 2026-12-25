@@ -1,16 +1,18 @@
 import { HOPS, MALTS, YEASTS, hopId, maltId, restoreHop, restoreMalt, restoreYeast, yeastId } from './data/ingredients';
+import { MISC_INGREDIENTS } from './data/misc';
 import { STYLES, upsertStyles } from './data/styles';
 import { calcRecipe, mashWater, strikeTemperature, type RecipeResult } from './engine';
 import { settings } from './settings';
 
 export interface MaltRow { id: string; kg: string; ebc?: string }
 export interface HopRow { id: string; grams: string; aa: string; use: 'boil' | 'fwh' | 'hopstand' | 'dryhop' | 'mash'; min: string; temp: string }
+export interface MiscRow { id: string; amount: string; unit: 'g' | 'ml' | 'unité'; timing: string }
 export interface MashStep { name: string; temp: string; min: string }
 export interface WaterParams { ratio: string; absorb: string; evap: string; boil: string; loss: string; grainTemp: string }
 export interface Notes { before: string; during: string; after: string }
 export interface RecipeState {
   name: string; brewDate: string; styleId: string; vol: string; eff: string; yeastId: string; extraYeasts: string[];
-  mrows: MaltRow[]; hrows: HopRow[]; mash: MashStep[]; water: WaterParams; notes: Notes;
+  mrows: MaltRow[]; hrows: HopRow[]; miscRows?: MiscRow[]; mash: MashStep[]; water: WaterParams; notes: Notes;
 }
 export interface Library { current: string; items: { id: string; data: RecipeState }[] }
 
@@ -84,6 +86,7 @@ export function defaultRecipe(name = 'Ma recette'): RecipeState {
       { id: 'allemagne-magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
       { id: 'etats-unis-citra', grams: '50', aa: '12,5', use: 'dryhop', min: '0', temp: '80' },
     ],
+    miscRows: [],
     mash: [{ name: 'Saccharification', temp: '66', min: '60' }, { name: 'Mash out', temp: '78', min: '10' }],
     water: { ratio: '3', absorb: '1', evap: '3', boil: '60', loss: '1,5', grainTemp: '20' },
     notes: { before: '', during: '', after: '' },
@@ -95,7 +98,7 @@ export function blankRecipe(name = 'Nouvelle recette'): RecipeState {
   return {
     ...defaultRecipe(name), brewDate: currentBrewDate(), yeastId: '',
     mrows: [{ id: '', kg: '' }],
-    hrows: [{ id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }],
+    hrows: [{ id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }], miscRows: [],
   };
 }
 
@@ -132,6 +135,7 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
           use: USE_DEFAULTS[r.use] ? r.use : 'boil', min: str(r.min, '0'), temp: str(r.temp, '80'),
         }))
       : d.hrows,
+    miscRows: Array.isArray(o.miscRows) ? (o.miscRows as MiscRow[]).filter((r) => r && typeof r.id === 'string' && (r.id === '' || MISC_INGREDIENTS.some((x) => x.id === r.id))).map((r) => ({ id: r.id, amount: str(r.amount, ''), unit: (['g', 'ml', 'unité'].includes(r.unit) ? r.unit : 'g') as MiscRow['unit'], timing: str(r.timing, 'Selon recette') })) : [],
     mash: Array.isArray(o.mash)
       ? (o.mash as MashStep[]).map((s) => ({ name: str(s?.name, ''), temp: str(s?.temp, ''), min: str(s?.min, '') }))
       : d.mash,
@@ -238,6 +242,7 @@ export function recipeToHtml(d: RecipeState): string {
     USE_LABEL[h.use] + (h.use === 'hopstand' ? ` ${esc(h.temp)} °C` : ''),
     h.use === 'dryhop' ? '–' : `${esc(h.min)} min`, r ? f(r.hopIbu[i] ?? 0) : '–',
   ]]));
+  const misc = rows((d.miscRows ?? []).filter((x) => x.id).map((x) => { const item = MISC_INGREDIENTS.find((m) => m.id === x.id); return [esc(item?.name ?? x.id), `${esc(x.amount)} ${esc(x.unit)}`, esc(x.timing)]; }));
   const steps = rows(d.mash.map((s) => [esc(s.name), `${esc(s.temp)} °C`, `${esc(s.min)} min`]));
   const bilan = r
     ? rows([['Densité initiale', f(r.og, 3)], ['Densité finale', f(r.fg, 3)], ['Alcool', `${f(r.abv)} %`], ['Amertume', `${f(r.ibu)} IBU`], ['Couleur', `${f(r.ebc, 0)} EBC`]])
@@ -259,6 +264,7 @@ export function recipeToHtml(d: RecipeState): string {
 ${bilan ? `<h2>Bilan</h2><table>${bilan}</table>` : ''}
 <h2>Malts</h2><table>${malts}</table>
 <h2>Houblons</h2><table>${hops}</table>
+${(d.miscRows ?? []).some((x) => x.id) ? `<h2>Divers</h2><table>${misc}</table>` : ''}
 <h2>Empâtage</h2><table>${steps}</table>
 ${eau ? `<h2>Volumes d’eau</h2><table>${eau}</table>` : ''}
 ${noteBlock ? `<h2>Notes</h2>${noteBlock}` : ''}
@@ -288,6 +294,7 @@ export function scaleRecipe(d: RecipeState, newVolume: number): RecipeState {
     vol: fmtIn(newVolume, 2),
     mrows: d.mrows.map((m) => ({ ...m, kg: fmtIn((num(m.kg) || 0) * f, 2) })),
     hrows: d.hrows.map((h) => ({ ...h, grams: fmtIn((num(h.grams) || 0) * f, 1) })),
+    miscRows: (d.miscRows ?? []).map((x) => ({ ...x, amount: fmtIn((num(x.amount) || 0) * f, 2) })),
   };
 }
 
