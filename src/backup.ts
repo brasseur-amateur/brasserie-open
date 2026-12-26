@@ -7,6 +7,7 @@ export const KEYS = {
   hydrometer: 'brasserie-open:densimetre',
   stock: 'brasserie-open:stock',
   settings: 'brasserie-open:reglages',
+  equipment: 'brasserie-open:materiels',
 } as const;
 /** Date (en millisecondes) du dernier export complet, mémorisée pour le rappel en bas de page. */
 export const LAST_BACKUP_KEY = 'brasserie-open:derniere-sauvegarde';
@@ -119,4 +120,12 @@ export function applyBackup(b: Backup, mode: 'merge' | 'replace', store: Store):
   if (d.hydrometer !== undefined) put(KEYS.hydrometer, mergeReadings(current(KEYS.hydrometer), d.hydrometer));
   if (d.stock !== undefined) put(KEYS.stock, mergeStock(current(KEYS.stock), d.stock));
   if (d.settings !== undefined && current(KEYS.settings) === undefined) put(KEYS.settings, d.settings);
+  if (d.equipment !== undefined) {
+    const existing = arr(current(KEYS.equipment));
+    const incoming = arr(d.equipment);
+    const byId = new Map<string, Record<string, unknown>>();
+    for (const item of existing) if (typeof item.id === 'string') byId.set(item.id, item);
+    for (const item of incoming) if (typeof item.id === 'string' && !byId.has(item.id)) byId.set(item.id, item);
+    put(KEYS.equipment, [...byId.values()]);
+  }
 }

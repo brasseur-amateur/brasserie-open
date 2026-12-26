@@ -12,6 +12,7 @@ import StockTab from './StockTab';
 import TurbidMash from './TurbidMash';
 import DoubleMash from './DoubleMash';
 import SettingsTab from './SettingsTab';
+import EquipmentTab from './EquipmentTab';
 import { loadSort, saveSort, type Sort } from './recipeSort';
 import { LAST_BACKUP_KEY } from './backup';
 import type { RecipeState } from './library';
@@ -237,6 +238,7 @@ const TOOLS: { id: string; label: string; view: (c: Ctx) => ReactElement }[] = [
   { id: 'recette', label: 'Accueil', view: (c) => <RecipeBuilder openRequest={c.openReq} deleteRequest={c.delReq} reorderRequest={c.ordReq} importRequest={c.impReq} sort={c.sort} onLibraryChange={c.bump} onSnapshot={c.setCurrent} /> },
   { id: 'recettes', label: 'Mes recettes', view: (c) => <Recipes onOpen={c.open} onDelete={c.remove} onReorder={c.reorder} onImport={c.importRecipes} sort={c.sort} onSort={c.setSort} /> },
   { id: 'ingredients', label: 'Ingrédients', view: () => <Ingredients /> },
+  { id: 'materiel', label: 'Matériel', view: () => <EquipmentTab /> },
   { id: 'stock', label: 'Stock', view: (c) => <StockTab recipe={c.current()} /> },
   { id: 'houblons', label: 'Houblons', view: () => <HopsTab /> },
   { id: 'styles', label: 'Styles', view: () => <StylesTab /> },

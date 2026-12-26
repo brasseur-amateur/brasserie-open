@@ -3,6 +3,7 @@ import { MISC_INGREDIENTS } from './data/misc';
 import { STYLES, upsertStyles } from './data/styles';
 import { calcRecipe, mashWater, strikeTemperature, type RecipeResult } from './engine';
 import { settings } from './settings';
+import { DEFAULT_EQUIPMENT_ID } from './equipment';
 
 export interface MaltRow { id: string; kg: string; ebc?: string }
 export interface HopRow { id: string; grams: string; aa: string; use: 'boil' | 'fwh' | 'hopstand' | 'dryhop' | 'mash'; min: string; temp: string }
@@ -11,6 +12,7 @@ export interface MashStep { name: string; temp: string; min: string }
 export interface WaterParams { ratio: string; absorb: string; evap: string; boil: string; loss: string; grainTemp: string }
 export interface Notes { before: string; during: string; after: string }
 export interface RecipeState {
+  equipmentId?: string;
   name: string; brewDate: string; styleId: string; vol: string; eff: string; yeastId: string; extraYeasts: string[];
   mrows: MaltRow[]; hrows: HopRow[]; miscRows?: MiscRow[]; mash: MashStep[]; water: WaterParams; notes: Notes;
 }
@@ -80,6 +82,7 @@ export const currentBrewDate = (now = new Date()): string => `${String(now.getMo
 
 export function defaultRecipe(name = 'Ma recette'): RecipeState {
   return {
+    equipmentId: DEFAULT_EQUIPMENT_ID,
     name, brewDate: '', styleId: '21A', vol: '20', eff: '72', yeastId: 'fermentis-safale-us-05', extraYeasts: [],
     mrows: [{ id: 'best-malz-best-pale-ale', kg: '5' }, { id: 'best-malz-best-caramel-hell', kg: '0,5' }],
     hrows: [
@@ -120,6 +123,7 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
   const d = defaultRecipe(str(o.name, fallbackName));
   const w = (o.water && typeof o.water === 'object' ? o.water : {}) as Record<string, unknown>;
   return {
+    equipmentId: str(o.equipmentId, DEFAULT_EQUIPMENT_ID),
     name: d.name,
     brewDate: normalizeBrewDate(str(o.brewDate, '')) ?? '',
     styleId: STYLES.some((s) => s.id === (STYLE_ALIAS[String(o.styleId)] ?? o.styleId)) ? (STYLE_ALIAS[String(o.styleId)] ?? (o.styleId as string)) : d.styleId,

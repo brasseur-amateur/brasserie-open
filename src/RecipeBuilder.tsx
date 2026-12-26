@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { DEFAULT_EQUIPMENT_ID, loadEquipment } from './equipment';
 
 import { HOPS, MALTS, YEASTS } from './data/ingredients';
 import { MISC_INGREDIENTS } from './data/misc';
@@ -201,15 +202,17 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [miscRows, setMiscRows] = useState<MiscRow[]>(init.miscRows ?? []);
   const [mash, setMash] = useState<MashStep[]>(init.mash);
   const [water, setWater] = useState<WaterParams>(init.water);
+  const [equipmentId, setEquipmentId] = useState(init.equipmentId ?? DEFAULT_EQUIPMENT_ID);
+  const equipment = loadEquipment();
   const [notes, setNotes] = useState<Notes>(init.notes);
   const [showNotes, setShowNotes] = useState(false);
   const [resizeTo, setResizeTo] = useState<string | null>(null);
   const [saveAs, setSaveAs] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  const snapshot = (): RecipeState => ({ name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, extraYeasts, mrows, hrows, miscRows, mash, water, notes });
+  const snapshot = (): RecipeState => ({ equipmentId: equipment.some((x) => x.id === equipmentId) ? equipmentId : (equipment[0]?.id ?? DEFAULT_EQUIPMENT_ID), name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, extraYeasts, mrows, hrows, miscRows, mash, water, notes });
   const apply = (d: RecipeState) => {
     setName(d.name); setBrewDate(d.brewDate); setStyleId(d.styleId); setVol(d.vol); setEff(d.eff); setYeastId(d.yeastId); setExtraYeasts(d.extraYeasts);
-    setM(d.mrows); setH(d.hrows); setMiscRows(d.miscRows ?? []); setMash(d.mash); setWater(d.water); setNotes(d.notes);
+    setM(d.mrows); setH(d.hrows); setMiscRows(d.miscRows ?? []); setMash(d.mash); setWater(d.water); setEquipmentId(d.equipmentId ?? DEFAULT_EQUIPMENT_ID); setNotes(d.notes);
   };
   // Historique pour « Retour » : les modifications rapprochées (moins de 0,6 s) forment une seule étape.
   const past = useRef<RecipeState[]>([]);
@@ -637,6 +640,17 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
           );
         })}
         <button className="add" onClick={() => setMash([...mash, { name: 'Palier', temp: '70', min: '15' }])}>+ Palier</button>
+        <label className="field equipment-choice"><span>Matériel utilisé pour cette recette</span>
+          <select value={equipment.some((x) => x.id === equipmentId) ? equipmentId : (equipment[0]?.id ?? DEFAULT_EQUIPMENT_ID)} onChange={(e) => {
+            const id = e.target.value;
+            const profile = equipment.find((x) => x.id === id);
+            setEquipmentId(id);
+            if (profile) setWater({ ...profile.water });
+          }}>
+            {equipment.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+        {equipment.find((x) => x.id === equipmentId)?.capacityL && num(vol) > num(equipment.find((x) => x.id === equipmentId)!.capacityL) && <p className="hint">Attention : le volume de bière visé dépasse la capacité utile déclarée de ce matériel.</p>}
         <div className="wgrid">
           {WATER_FIELDS.map(([k, label]) => (
             <label className="field" key={k}><span>{label}</span>
