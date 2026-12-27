@@ -588,7 +588,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         })}
       </div>
       <p className="hint">Profil aromatique : {hrows.map((h) => HOPS.find((x) => x.id === h.id)?.aroma).join(' / ')}.</p>
-      <div className="sec"><h3>Levure</h3></div>
+      <div className="sec"><h3>Levure</h3><button className="add" onClick={() => setExtraYeasts([...extraYeasts, ''])}>+ Levure</button></div>
       <div className="row yrow head" aria-hidden="true"><span>Levure</span><span>Atténuation</span><span>Fermentation</span></div>
       <div className="row yrow">
         <Picker label="Levure" items={YEASTS} value={yeastId} onPick={setYeastId} />
@@ -607,7 +607,6 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         );
       })}
       <div className="yadd">
-        <button className="add" onClick={() => setExtraYeasts([...extraYeasts, ''])}>+ Levure</button>
         {extraYeasts.length > 0 && <span className="hint">Plusieurs levures : la densité finale utilise l’atténuation la plus élevée.</span>}
         {allYeasts.length > 0 && allYeasts.every((y) => y.attenuationPct === undefined) && <span className="hint">Atténuation non précisée pour cette levure : 75 % supposés pour la densité finale.</span>}
       </div>
@@ -626,7 +625,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       </div>
       <button className="add" onClick={() => setMiscRows([...miscRows, { id: '', amount: '', unit: 'g', timing: 'Selon recette' }])}>+ Divers</button>
       <details className="mash">
-        <summary>Empâtage et volumes d’eau</summary>
+        <summary className="mash-summary"><span>Empâtage et volumes d’eau</span><button className="add" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMash([...mash, { name: 'Palier', temp: '70', min: '15' }]); }}>+ Palier</button></summary>
         <div className="row msrow head" aria-hidden="true"><span>Étape</span><span>°C</span><span>Min</span><span /></div>
         {mash.map((st, i) => {
           const up = (p: Partial<MashStep>) => setMash(mash.map((x, j) => (j === i ? { ...x, ...p } : x)));
@@ -639,7 +638,6 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
             </div>
           );
         })}
-        <button className="add" onClick={() => setMash([...mash, { name: 'Palier', temp: '70', min: '15' }])}>+ Palier</button>
         <label className="field equipment-choice"><span>Matériel utilisé pour cette recette</span>
           <select value={equipment.some((x) => x.id === equipmentId) ? equipmentId : (equipment[0]?.id ?? DEFAULT_EQUIPMENT_ID)} onChange={(e) => {
             const id = e.target.value;
