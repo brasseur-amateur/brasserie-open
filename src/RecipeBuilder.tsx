@@ -560,7 +560,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
       <div className="hops">
         <div className="row hrow head" aria-hidden="true">
           <span>Houblon</span><span>% alpha-acides</span><span>Grammes</span><span>Usage</span>
-          <span>Minutes</span><span>°C</span><span>IBU</span><span />
+          <span>Jours</span><span>Minutes</span><span>°C</span><span>IBU</span><span />
         </div>
         {hrows.map((h, i) => {
           const up = (p: Partial<HopRow>) => setH(hrows.map((x, j) => (j === i ? { ...x, ...p } : x)));
@@ -579,6 +579,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
                 <option value="hopstand">Hopstand</option>
                 <option value="dryhop">Dry hop</option>
               </select></div>
+              {h.use === 'dryhop' ? <div className="hf" data-cap="Jours"><input aria-label="Durée du dry hop en jours" inputMode="decimal" value={h.dryHopDays ?? '3'} onChange={(e) => up({ dryHopDays: e.target.value })} /></div> : <div className="hf dryhop-days-placeholder" data-cap="Jours" aria-hidden="true" />}
               <div className="hf" data-cap="Min"><input aria-label="Minutes" inputMode="decimal" value={h.min} disabled={h.use === 'dryhop'} onChange={(e) => up({ min: e.target.value })} /></div>
               <div className="hf" data-cap="°C"><input aria-label="Température en °C" inputMode="decimal" value={h.use === 'hopstand' ? h.temp : h.use === 'dryhop' || h.use === 'mash' ? '' : '100'} disabled={h.use !== 'hopstand'} onChange={(e) => up({ temp: e.target.value })} /></div>
               <div className="hf" data-cap="IBU"><output className="ibu" aria-label="IBU de la ligne">{r ? fmt(r.hopIbu[i] ?? 0, 1) : '–'}</output></div>

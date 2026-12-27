@@ -6,7 +6,7 @@ import { settings } from './settings';
 import { DEFAULT_EQUIPMENT_ID } from './equipment';
 
 export interface MaltRow { id: string; kg: string; ebc?: string }
-export interface HopRow { id: string; grams: string; aa: string; use: 'boil' | 'fwh' | 'hopstand' | 'dryhop' | 'mash'; min: string; temp: string }
+export interface HopRow { id: string; grams: string; aa: string; use: 'boil' | 'fwh' | 'hopstand' | 'dryhop' | 'mash'; min: string; temp: string; dryHopDays?: string }
 export interface MiscRow { id: string; amount: string; unit: 'g' | 'ml' | 'unité'; timing: string }
 export interface MashStep { name: string; temp: string; min: string }
 export interface WaterParams { ratio: string; absorb: string; evap: string; boil: string; loss: string; grainTemp: string }
@@ -87,7 +87,7 @@ export function defaultRecipe(name = 'Ma recette'): RecipeState {
     mrows: [{ id: 'best-malz-best-pale-ale', kg: '5' }, { id: 'best-malz-best-caramel-hell', kg: '0,5' }],
     hrows: [
       { id: 'allemagne-magnum', grams: '15', aa: '13', use: 'boil', min: '60', temp: '100' },
-      { id: 'etats-unis-citra', grams: '50', aa: '12,5', use: 'dryhop', min: '0', temp: '80' },
+      { id: 'etats-unis-citra', grams: '50', aa: '12,5', use: 'dryhop', min: '0', temp: '80', dryHopDays: '3' },
     ],
     miscRows: [],
     mash: [{ name: 'Saccharification', temp: '66', min: '60' }, { name: 'Mash out', temp: '78', min: '10' }],
@@ -136,7 +136,7 @@ export function sanitize(raw: unknown, fallbackName = 'Ma recette'): RecipeState
     hrows: Array.isArray(o.hrows)
       ? (o.hrows as HopRow[]).map((r) => (r && typeof r.id === 'string' ? { ...r, id: hopId(r.id) } : r)).filter((r) => r?.id === '' || HOPS.some((h) => h.id === r?.id)).map((r) => ({
           id: r.id, grams: str(r.grams, '0'), aa: str(r.aa, '0'),
-          use: USE_DEFAULTS[r.use] ? r.use : 'boil', min: str(r.min, '0'), temp: str(r.temp, '80'),
+          use: USE_DEFAULTS[r.use] ? r.use : 'boil', min: str(r.min, '0'), temp: str(r.temp, '80'), ...(r.use === 'dryhop' ? { dryHopDays: str(r.dryHopDays, '3') } : {}),
         }))
       : d.hrows,
     miscRows: Array.isArray(o.miscRows) ? (o.miscRows as MiscRow[]).filter((r) => r && typeof r.id === 'string' && (r.id === '' || MISC_INGREDIENTS.some((x) => x.id === r.id))).map((r) => ({ id: r.id, amount: str(r.amount, ''), unit: (['g', 'ml', 'unité'].includes(r.unit) ? r.unit : 'g') as MiscRow['unit'], timing: str(r.timing, 'Selon recette') })) : [],

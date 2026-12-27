@@ -23,11 +23,11 @@ describe('ajout de houblons sur téléphone', () => {
   };
   const focus = async (input: HTMLInputElement) => { await act(async () => { input.focus(); input.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); }); };
 
-  it('chaque ligne de houblon a huit cellules, dont six légendées pour l’affichage compact', async () => {
+  it('chaque ligne de houblon réserve une cellule aux jours de dry hop', async () => {
     const { host, root } = await mount();
     const row = host.querySelector('.row.hrow:not(.head)')!;
-    expect(row.children).toHaveLength(8);
-    expect([...row.querySelectorAll(':scope > .hf')].map((c) => c.getAttribute('data-cap'))).toEqual(['% alpha', 'Grammes', 'Usage', 'Min', '°C', 'IBU']);
+    expect(row.children).toHaveLength(9);
+    expect([...row.querySelectorAll(':scope > .hf')].map((c) => c.getAttribute('data-cap'))).toEqual(['% alpha', 'Grammes', 'Usage', 'Jours', 'Min', '°C', 'IBU']);
     expect(row.querySelector('.hf select[aria-label="Usage"]')).not.toBeNull();
     expect(row.querySelector('.hf output[aria-label="IBU de la ligne"]')).not.toBeNull();
     await act(async () => { root.unmount(); });
