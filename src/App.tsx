@@ -245,7 +245,7 @@ const TOOLS: { id: string; label: string; view: (c: Ctx) => ReactElement }[] = [
   { id: 'doublemash', label: 'Double mash', view: () => <DoubleMash /> },
   { id: 'densimetre', label: 'Densimètre', view: (c) => <Hydrometer recipe={c.current()} /> },
   { id: 'refracto', label: 'Réfractomètre', view: () => <Refractometer /> },
-  { id: 'dilution', label: 'Dilution et concentration', view: () => <Dilution /> },
+  { id: 'dilution', label: 'Ajustement', view: () => <Dilution /> },
   { id: 'alcool', label: 'Taux d’alcool', view: () => <Alcohol /> },
   { id: 'carbo', label: 'Carbonatation', view: (c) => <Carbonation recipe={c.current()} /> },
   { id: 'fiche', label: 'Fiche de brassage', view: (c) => <BrewSheet recipe={c.current()} /> },

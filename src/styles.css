@@ -78,8 +78,29 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 main { padding: 10px 16px 12px; }
 h1 { font-size: 1.3rem; }
 .sub { margin: 0 0 2px; }
-nav { margin: 8px 0; }
-nav button { padding: 6px 12px; }
+nav {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+nav button {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  font-size: .88rem;
+}
+@media (max-width: 760px) {
+  nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  nav button { font-size: .82rem; }
+}
 section { padding: 10px 14px; }
 footer { margin-top: 10px; }
 .recipe { gap: 16px; }
