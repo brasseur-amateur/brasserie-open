@@ -540,7 +540,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
           <Chip label="EBC" value={r ? fmt(r.ebc, 0) : '–'} color={r ? hueColor(r.ebc, [style.srm[0] * 1.97, style.srm[1] * 1.97]) : undefined} />
           <Chip label="ABV" value={r ? `${fmt(r.abv, 1)} %` : '–'} color={r ? hueColor(r.abv, style.abv) : undefined} />
         </div>
-        <button className="add" onClick={() => setM([...mrows, { id: '', kg: '' }])}>+ Malt</button></div>
+        <button className="add recipe-add" onClick={() => setM([...mrows, { id: '', kg: '' }])}>+ Malt</button></div>
       <div className="row mrow head" aria-hidden="true"><span>Malt</span><span>EBC</span><span>Kilos</span><span>%</span><span /></div>
       {mrows.map((m, i) => (
         <div className="row mrow" key={i}>
@@ -558,7 +558,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
           <button onClick={() => setM(mrows.filter((_, j) => j !== i))} aria-label="Supprimer">×</button>
         </div>
       ))}
-      <div className="sec"><h3>Houblons</h3><button className="add" onClick={() => setH([...hrows, { id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }])}>+ Houblon</button></div>
+      <div className="sec"><h3>Houblons</h3><button className="add recipe-add" onClick={() => setH([...hrows, { id: '', grams: '', aa: '', use: 'boil', min: '60', temp: '100' }])}>+ Houblon</button></div>
       <div className="hops">
         <div className="row hrow head" aria-hidden="true">
           <span>Houblon</span><span>% alpha-acides</span><span>Grammes</span><span>Usage</span>
@@ -591,7 +591,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         })}
       </div>
       <p className="hint">Profil aromatique : {hrows.map((h) => HOPS.find((x) => x.id === h.id)?.aroma).join(' / ')}.</p>
-      <div className="sec"><h3>Levure</h3><button className="add" onClick={() => setExtraYeasts([...extraYeasts, ''])}>+ Levure</button></div>
+      <div className="sec"><h3>Levure</h3><button className="add recipe-add" onClick={() => setExtraYeasts([...extraYeasts, ''])}>+ Levure</button></div>
       <div className="row yrow head" aria-hidden="true"><span>Levure</span><span>Atténuation</span><span>Fermentation</span></div>
       <div className="row yrow">
         <Picker label="Levure" items={YEASTS} value={yeastId} onPick={setYeastId} />
@@ -613,7 +613,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         {extraYeasts.length > 0 && <span className="hint">Plusieurs levures : la densité finale utilise l’atténuation la plus élevée.</span>}
         {allYeasts.length > 0 && allYeasts.every((y) => y.attenuationPct === undefined) && <span className="hint">Atténuation non précisée pour cette levure : 75 % supposés pour la densité finale.</span>}
       </div>
-      <div className="sec"><h3>Divers</h3><button className="add" onClick={() => setMiscRows([...miscRows, blankMiscRow()])}>+ Divers</button></div>
+      <div className="sec"><h3>Divers</h3><button className="add recipe-add" onClick={() => setMiscRows([...miscRows, blankMiscRow()])}>+ Divers</button></div>
       <div className="misc-list">
         {miscRows.map((item, i) => {
           const update = (patch: Partial<MiscRow>) => setMiscRows(miscRows.map((x, j) => j === i ? { ...x, ...patch } : x));
@@ -627,7 +627,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         })}
       </div>
       <details className="mash">
-        <summary className="mash-summary"><span>Empâtage et volumes d’eau</span><button className="add" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMash([...mash, { name: 'Palier', temp: '70', min: '15' }]); }}>+ Palier</button></summary>
+        <summary className="mash-summary"><span>Empâtage et volumes d’eau</span><button className="add recipe-add" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMash([...mash, { name: 'Palier', temp: '70', min: '15' }]); }}>+ Palier</button></summary>
         <div className="row msrow head" aria-hidden="true"><span>Étape</span><span>°C</span><span>Min</span><span /></div>
         {mash.map((st, i) => {
           const up = (p: Partial<MashStep>) => setMash(mash.map((x, j) => (j === i ? { ...x, ...p } : x)));

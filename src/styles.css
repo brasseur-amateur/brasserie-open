@@ -497,3 +497,6 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 .mash[open] > .mash-summary::before { content: "▾"; }
 .mash-summary > span { flex: 1; min-width: 0; }
 .mash-summary .add { flex: 0 0 auto; margin: 0; padding: 3px 10px; }
+
+/* v0.70.7 : largeur homogène des boutons d’ajout de la recette */
+.recipe-add { width: 112px; min-width: 112px; flex: 0 0 112px; font-weight: 400; }
