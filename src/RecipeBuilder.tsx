@@ -199,7 +199,8 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [extraYeasts, setExtraYeasts] = useState<string[]>(init.extraYeasts);
   const [mrows, setM] = useState<MaltRow[]>(init.mrows);
   const [hrows, setH] = useState<HopRow[]>(init.hrows);
-  const [miscRows, setMiscRows] = useState<MiscRow[]>(init.miscRows ?? []);
+  const blankMiscRow = (): MiscRow => ({ id: '', amount: '', unit: 'g', timing: '' });
+  const [miscRows, setMiscRows] = useState<MiscRow[]>(() => init.miscRows?.length ? init.miscRows : [blankMiscRow()]);
   const [mash, setMash] = useState<MashStep[]>(init.mash);
   const [water, setWater] = useState<WaterParams>(init.water);
   const [equipmentId, setEquipmentId] = useState(init.equipmentId ?? DEFAULT_EQUIPMENT_ID);
@@ -209,10 +210,11 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
   const [resizeTo, setResizeTo] = useState<string | null>(null);
   const [saveAs, setSaveAs] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  const snapshot = (): RecipeState => ({ equipmentId: equipment.some((x) => x.id === equipmentId) ? equipmentId : (equipment[0]?.id ?? DEFAULT_EQUIPMENT_ID), name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, extraYeasts, mrows, hrows, miscRows, mash, water, notes });
+  // La ligne Divers toujours visible mais vide est un élément d’interface, pas une modification de recette.
+  const snapshot = (): RecipeState => ({ equipmentId: equipment.some((x) => x.id === equipmentId) ? equipmentId : (equipment[0]?.id ?? DEFAULT_EQUIPMENT_ID), name, brewDate: normalizeBrewDate(brewDate) ?? brewDate, styleId, vol, eff, yeastId, extraYeasts, mrows, hrows, miscRows: miscRows.filter((r) => r.id !== '' || r.amount.trim() !== '' || r.timing.trim() !== ''), mash, water, notes });
   const apply = (d: RecipeState) => {
     setName(d.name); setBrewDate(d.brewDate); setStyleId(d.styleId); setVol(d.vol); setEff(d.eff); setYeastId(d.yeastId); setExtraYeasts(d.extraYeasts);
-    setM(d.mrows); setH(d.hrows); setMiscRows(d.miscRows ?? []); setMash(d.mash); setWater(d.water); setEquipmentId(d.equipmentId ?? DEFAULT_EQUIPMENT_ID); setNotes(d.notes);
+    setM(d.mrows); setH(d.hrows); setMiscRows(d.miscRows?.length ? d.miscRows : [blankMiscRow()]); setMash(d.mash); setWater(d.water); setEquipmentId(d.equipmentId ?? DEFAULT_EQUIPMENT_ID); setNotes(d.notes);
   };
   // Historique pour « Retour » : les modifications rapprochées (moins de 0,6 s) forment une seule étape.
   const past = useRef<RecipeState[]>([]);
@@ -611,7 +613,7 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
         {extraYeasts.length > 0 && <span className="hint">Plusieurs levures : la densité finale utilise l’atténuation la plus élevée.</span>}
         {allYeasts.length > 0 && allYeasts.every((y) => y.attenuationPct === undefined) && <span className="hint">Atténuation non précisée pour cette levure : 75 % supposés pour la densité finale.</span>}
       </div>
-      <div className="sec"><h3>Divers</h3></div>
+      <div className="sec"><h3>Divers</h3><button className="add" onClick={() => setMiscRows([...miscRows, blankMiscRow()])}>+ Divers</button></div>
       <div className="misc-list">
         {miscRows.map((item, i) => {
           const update = (patch: Partial<MiscRow>) => setMiscRows(miscRows.map((x, j) => j === i ? { ...x, ...patch } : x));
@@ -620,11 +622,10 @@ export default function RecipeBuilder({ openRequest, deleteRequest, reorderReque
             <input aria-label="Quantité" inputMode="decimal" placeholder="Quantité" value={item.amount} onChange={(e) => update({ amount: e.target.value })} />
             <select aria-label="Unité" value={item.unit} onChange={(e) => update({ unit: e.target.value as MiscRow['unit'] })}><option value="g">g</option><option value="ml">ml</option><option value="unité">unité</option></select>
             <input aria-label="Moment d’ajout" placeholder="Moment d’ajout" value={item.timing} onChange={(e) => update({ timing: e.target.value })} />
-            <button onClick={() => setMiscRows(miscRows.filter((_, j) => j !== i))} aria-label="Supprimer l’ingrédient divers">×</button>
+            <button onClick={() => setMiscRows(miscRows.length > 1 ? miscRows.filter((_, j) => j !== i) : [blankMiscRow()])} aria-label="Supprimer l’ingrédient divers">×</button>
           </div>;
         })}
       </div>
-      <button className="add" onClick={() => setMiscRows([...miscRows, { id: '', amount: '', unit: 'g', timing: 'Selon recette' }])}>+ Divers</button>
       <details className="mash">
         <summary className="mash-summary"><span>Empâtage et volumes d’eau</span><button className="add" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMash([...mash, { name: 'Palier', temp: '70', min: '15' }]); }}>+ Palier</button></summary>
         <div className="row msrow head" aria-hidden="true"><span>Étape</span><span>°C</span><span>Min</span><span /></div>
