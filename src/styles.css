@@ -500,3 +500,27 @@ tr.over td { box-shadow: inset 0 2px 0 var(--accent); }
 
 /* v0.70.7 : largeur homogène des boutons d’ajout de la recette */
 .recipe-add { width: 112px; min-width: 112px; flex: 0 0 112px; font-weight: 400; }
+
+/* v0.70.8 : contenants de saisie plus compacts, sans réduire les écritures */
+/* Modules : réduire la hauteur des champs tout en conservant la taille et la ligne du texte. */
+.tool input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.tool select,
+.tool textarea {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  line-height: 1.5;
+}
+
+/* Recette : cases des lignes d'ingrédients et d'empâtage, texte inchangé. */
+.inputs .row input,
+.inputs .row select,
+.inputs .row textarea,
+.inputs .field input,
+.inputs .field select,
+.inputs .misc-row input,
+.inputs .misc-row select,
+.inputs .ebc {
+  padding-top: 1.5px;
+  padding-bottom: 1.5px;
+  line-height: 1.5;
+}
